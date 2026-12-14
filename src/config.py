@@ -77,3 +77,20 @@ GATES = dict(
     min_symbols=2,
     min_dsr=0.95,
 )
+
+SHORT_BORROW_DAILY = 0.0002    # 2 bp/day margin borrow on short notional, charged per bar held
+PERIODS_PER_YEAR = 365         # crypto trades every day; Sharpe annualised with sqrt(365)
+
+# Neighbour-stability gate: share of one-step parameter neighbours that must also be
+# net profitable (in-sample, same symbol) and the cost multiplier for the stress test.
+MIN_NEIGHBOUR_PROFITABLE = 0.80
+STRESS_COST_MULT = 2.0
+TOP_TRADE_TRIM = 0.05
+
+# Walk-forward on the validation period: 12-month rolling train, 3-month test windows.
+WF_TRAIN_MONTHS = 12
+WF_TEST_MONTHS = 3
+
+# Phase 6 pass criteria, PRE-REGISTERED before any holdout access. On each of the
+# finalist's qualifying symbols (and at least MIN_SYMBOLS of them):
+HOLDOUT_PASS = dict(min_net_pnl=0.0, min_sharpe=0.5, max_drawdown=0.20, min_profit_factor=1.1)
