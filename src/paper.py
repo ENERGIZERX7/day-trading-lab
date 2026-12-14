@@ -90,6 +90,9 @@ def save_state(st):
 
 
 def validated_strategy(db: TrialDB) -> dict | None:
+    wf = C.RESULTS_DIR / "winner.json"
+    if wf.exists():
+        return json.loads(wf.read_text())
     ck = db.kv_get("winner_found")
     if not ck:
         return None

@@ -94,6 +94,10 @@ def _validate_and_holdout(db: TrialDB, fams_done, holdout: bool):
         print(f"   Phase 6 HOLDOUT {fam} {bar} {p}: {'PASS' if r6['passed'] else 'FAIL'}")
         if r6["passed"]:
             db.kv_set("winner_found", ck)
+            # frozen spec for the paper account (committed, so a fresh clone can trade it)
+            (C.RESULTS_DIR / "winner.json").write_text(json.dumps(dict(
+                config_key=ck, family=fam, params=p, bar=bar,
+                symbols=r6["passing_symbols"]), indent=2))
 
 
 if __name__ == "__main__":
