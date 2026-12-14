@@ -1,0 +1,4 @@
+== search vwap_mr  (budget left 4748)
+  [vwap_mr] random: 300 configs in 227s
+  [vwap_mr] TPE: 325 configs; best median IS Sharpe 0.00 {'k_atr': 1.5, 'stop_atr': 1.0, 'hold_min': 240, 'start_min': 60, 'direction': 'both', 'regime': 'trend', 'days': 'weekdays', 'bar': '1m'}  (531s total)
+== search ma_mom  (budget left 1991)

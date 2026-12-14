@@ -1,0 +1,5 @@
+== search gap  (budget left 4748)
+  [gap] random: 300 configs in 163s
+  [gap] TPE: 325 configs; best median IS Sharpe -0.21 {'anchor': 810, 'gap_atr': 0.5, 'mode': 'go', 'stop_atr': 0.5, 'target_r': 2.0, 'hold_min': 600, 'regime': 'none', 'days': 'weekdays', 'bar': '1m'}  (301s total)
+== search meanrev  (budget left 3072)
+  [meanrev] random: 300 configs in 165s

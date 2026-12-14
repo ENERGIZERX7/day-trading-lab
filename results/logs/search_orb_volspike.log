@@ -1,0 +1,8 @@
+== search orb  (budget left 4748)
+  [orb] random: 300 configs in 64s
+  [orb] TPE: 325 configs; best median IS Sharpe -0.33 {'anchor': 810, 'range_min': 120, 'buffer': 0.25, 'stop_mult': 1.0, 'target_r': 0.0, 'hold_min': 720, 'direction': 'long', 'bar': '5m'}  (97s total)
+== search volspike  (budget left 4136)
+  [volspike] random: 300 configs in 186s
+  [volspike] TPE: 325 configs; best median IS Sharpe 0.00 {'lookback': 50, 'rv_min': 3.0, 'body_atr': 0.5, 'mode': 'follow', 'stop_atr': 1.0, 'target_r': 1.0, 'hold_min': 30, 'regime': 'lowvol', 'days': 'all', 'bar': '1m'}  (447s total)
+
+trial configs searched: 3066, total logged evaluations (DSR N): 9332, 544s
