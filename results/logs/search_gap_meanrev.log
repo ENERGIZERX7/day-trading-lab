@@ -3,3 +3,6 @@
   [gap] TPE: 325 configs; best median IS Sharpe -0.21 {'anchor': 810, 'gap_atr': 0.5, 'mode': 'go', 'stop_atr': 0.5, 'target_r': 2.0, 'hold_min': 600, 'regime': 'none', 'days': 'weekdays', 'bar': '1m'}  (301s total)
 == search meanrev  (budget left 3072)
   [meanrev] random: 300 configs in 165s
+  [meanrev] TPE: 325 configs; best median IS Sharpe 0.00 {'indicator': 'z', 'lookback': 100, 'level': 1, 'stop_atr': 1.5, 'hold_min': 120, 'direction': 'long', 'regime': 'none', 'days': 'all', 'bar': '1m'}  (387s total)
+
+trial configs searched: 3660, total logged evaluations (DSR N): 11114, 688s
