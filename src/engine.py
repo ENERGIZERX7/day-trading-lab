@@ -346,7 +346,9 @@ def run_event(m: Market, s: Signals, costs: C.CostModel = C.DEFAULT_COSTS,
             b.queue.append(_Order("market", int(entry[i]), "entry", stop[i], target[i]))
     cols = ["entry_i", "exit_i", "side", "qty", "entry_px", "exit_px", "gross", "cost",
             "reason", "equity"]
-    trades = pd.DataFrame(b.trades, columns=cols)
+    trades = pd.DataFrame(b.trades, columns=cols).astype(
+        {"entry_i": np.int64, "exit_i": np.int64, "side": np.int8, "qty": float, "entry_px": float,
+         "exit_px": float, "gross": float, "cost": float, "reason": np.int8, "equity": float})
     trades["net"] = trades.gross - trades.cost
     return Result(m, trades, b.in_pos, capital)
 

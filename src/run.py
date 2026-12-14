@@ -43,6 +43,10 @@ def main(argv=None):
     ap.add_argument("--random-per-family", type=int, default=None)
     ap.add_argument("--tpe-per-family", type=int, default=None)
     ap.add_argument("--no-holdout", action="store_true", help="stop after Phase 5")
+    ap.add_argument("--search-only", action="store_true",
+                    help="search only (parallel workers); validate later so DSR uses the final N")
+    ap.add_argument("--validate-only", action="store_true",
+                    help="Phases 4-6 for all searched families, then the report")
     a = ap.parse_args(argv)
     fams = [f for f in a.families.split(",") if f]
     db = TrialDB()
@@ -50,6 +54,12 @@ def main(argv=None):
     n_rand = a.random_per_family or per_fam // 2
     n_tpe = a.tpe_per_family or per_fam - n_rand
     t0 = time.time()
+
+    if a.validate_only:
+        _validate_and_holdout(db, fams_done=fams, holdout=not a.no_holdout)
+        from . import report
+        report.build(db, holdout_enabled=not a.no_holdout)
+        return
 
     # The stop condition (a strategy passing 4-6) is checked between families: the batch
     # that is running when a winner appears is finished, as specified.
@@ -60,12 +70,14 @@ def main(argv=None):
         print(f"== search {fam}  (budget left {search.budget_left(db, a.max_trials)})")
         search.search_family(db, fam, n_rand, n_tpe, a.max_trials)
         db.kv_set(f"searched:{fam}", True)
-        _validate_and_holdout(db, fams_done=[fam], holdout=not a.no_holdout)
+        if not a.search_only:
+            _validate_and_holdout(db, fams_done=[fam], holdout=not a.no_holdout)
 
     print(f"\ntrial configs searched: {db.n_configs('search')}, "
           f"total logged evaluations (DSR N): {db.n_trials_total()}, {time.time()-t0:.0f}s")
-    from . import report
-    report.build(db, holdout_enabled=not a.no_holdout)
+    if not a.search_only:
+        from . import report
+        report.build(db, holdout_enabled=not a.no_holdout)
 
 
 def _validate_and_holdout(db: TrialDB, fams_done, holdout: bool):

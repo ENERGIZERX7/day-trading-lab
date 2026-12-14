@@ -73,11 +73,24 @@ def _seg_scan(x, starts, op):
     return out
 
 
+def feature_cache(df) -> dict:
+    """Per-frame feature cache. pandas copies .attrs onto slices/copies, so the cache is
+    keyed by the frame's exact length and time span: a truncated copy never sees features
+    computed on the longer frame (that would be a hidden lookahead)."""
+    sig = (len(df), df.ts.iloc[0].value if len(df) else 0, df.ts.iloc[-1].value if len(df) else 0)
+    c = df.attrs.get("_cache")
+    if c is None or c.get("_sig") != sig:
+        c = {"_sig": sig}
+        df.attrs["_cache"] = c
+    return c
+
+
 def session_starts(df) -> np.ndarray:
-    if "_starts" not in df.attrs:
+    c = feature_cache(df)
+    if "_starts" not in c:
         d = df.date.to_numpy()
-        df.attrs["_starts"] = np.r_[True, d[1:] != d[:-1]]
-    return df.attrs["_starts"]
+        c["_starts"] = np.r_[True, d[1:] != d[:-1]]
+    return c["_starts"]
 
 
 def seg_cumsum(df, x):
