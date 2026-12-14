@@ -189,12 +189,15 @@ def monte_carlo(trades: pd.DataFrame, capital: float, n=1000, seed=C.SEED) -> di
 
 def phase5(db: TrialDB, family, params, bar, symbols) -> dict:
     n_total = db.n_trials_total()
-    sr_var = float(np.var(db.sr_daily_all(), ddof=1))
-    out = {"n_trials_total": n_total, "symbols": {}}
+    sr_var_trials = float(np.var(db.sr_daily_all(), ddof=1))
+    out = {"n_trials_total": n_total, "dsr_method": C.DSR_METHOD, "symbols": {}}
     passing = []
     for sym in symbols:
         r = run_window(family, params, bar, sym, *C.INSAMPLE)
-        dsr = deflated_sharpe(daily_returns(r), n_total, sr_var)
+        dret = daily_returns(r)
+        dsr_noise = deflated_sharpe(dret, n_total, 1.0 / (len(dret) - 1))
+        dsr_trials = deflated_sharpe(dret, n_total, sr_var_trials)
+        dsr = dsr_noise if C.DSR_METHOD == "noise" else dsr_trials
         mc = monte_carlo(r.trades, r.capital)
         t = r.trades.sort_values("net", ascending=False)
         k = int(np.ceil(len(t) * C.TOP_TRADE_TRIM))
@@ -207,7 +210,7 @@ def phase5(db: TrialDB, family, params, bar, symbols) -> dict:
                              fast_trades=len(f.trades), event_trades=len(e.trades),
                              ok=bool(len(f.trades) == len(e.trades) and
                                      np.isclose(f.trades.net.sum(), e.trades.net.sum(), rtol=1e-6, atol=1e-6)))
-        d = dict(dsr=dsr, monte_carlo=mc, trimmed_net=trimmed, trim_k=k,
+        d = dict(dsr=dsr, dsr_noise=dsr_noise, dsr_trials=dsr_trials, monte_carlo=mc, trimmed_net=trimmed, trim_k=k,
                  event_agree=agree,
                  ok=bool(dsr["dsr"] >= G["min_dsr"] and trimmed > 0 and
                          all(v["ok"] for v in agree.values())))

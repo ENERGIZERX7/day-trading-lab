@@ -6,3 +6,8 @@
   discarded (trial DB deleted) and the identical search re-run after the fix. A new test
   (test_session_ids_match_calendar + calendar-based flat-by-close check) guards it.
   Nothing from the buggy run informed any parameter or gate choice.
+- 2026-12-14: DSR hurdle. Literal cross-trial Sharpe variance gave SR0 ~ 9 (annualised)
+  because trial Sharpes are spread mostly by cost drag, not luck. With the user's approval
+  (before the main search, after only the ORB family had been searched, with no candidate
+  near any gate) switched to DSR_METHOD="noise": Var[SR] = 1/(T-1), N = all logged trials.
+  Both versions are computed and reported for every finalist.

@@ -94,3 +94,9 @@ WF_TEST_MONTHS = 3
 # Phase 6 pass criteria, PRE-REGISTERED before any holdout access. On each of the
 # finalist's qualifying symbols (and at least MIN_SYMBOLS of them):
 HOLDOUT_PASS = dict(min_net_pnl=0.0, min_sharpe=0.5, max_drawdown=0.20, min_profit_factor=1.1)
+
+# Deflated Sharpe variance of trial Sharpes (decided with the user 2026-12-14, before the
+# main search): "noise" = sampling variance of the Sharpe estimator under the null,
+# 1/(T-1) per day, with N = every logged trial. "trials" = literal cross-trial variance
+# (reported alongside; it is dominated by cost-drag differences between trials).
+DSR_METHOD = "noise"
