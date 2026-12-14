@@ -34,6 +34,8 @@ import pandas as pd
 
 from . import config as C
 
+RUIN_SHARPE = -10.0   # sentinel score for an account whose equity reached zero
+
 REASONS = {0: "stop", 1: "target", 2: "signal", 3: "time", 4: "session_close"}
 
 
@@ -385,6 +387,11 @@ def compute_metrics(r: Result) -> dict:
     n_days = len(eq)
     prev = np.r_[r.capital, eq.to_numpy()[:-1]]
     dret = eq.to_numpy() / prev - 1
+    ruined = bool(n_days and (eq.to_numpy() <= 0).any())
+    if ruined:
+        # account wiped out: post-ruin daily returns are undefined (NaN/inf); score it as
+        # the worst possible outcome instead of letting NaN silently become Sharpe 0
+        dret = np.nan_to_num(dret, nan=-1.0, posinf=-1.0, neginf=-1.0)
     sd = dret.std(ddof=1) if n_days > 1 else 0.0
     down = dret[dret < 0]
     dd_sd = np.sqrt((np.minimum(dret, 0) ** 2).mean()) if n_days else 0.0
@@ -402,8 +409,9 @@ def compute_metrics(r: Result) -> dict:
         net_pnl=final - r.capital,
         total_return=final / r.capital - 1,
         cagr=(final / r.capital) ** (1 / years) - 1 if years and final > 0 else -1.0,
-        sharpe=float(dret.mean() / sd * ann) if sd > 0 else 0.0,
-        sortino=float(dret.mean() / dd_sd * ann) if dd_sd > 0 else 0.0,
+        sharpe=RUIN_SHARPE if ruined else (float(dret.mean() / sd * ann) if sd > 0 else 0.0),
+        sortino=RUIN_SHARPE if ruined else (float(dret.mean() / dd_sd * ann) if dd_sd > 0 else 0.0),
+        ruined=ruined,
         max_dd=mdd,
         profit_factor=float(wins.sum() / -losses.sum()) if len(losses) and losses.sum() < 0 else (np.inf if len(wins) else 0.0),
         win_rate=float(len(wins) / len(t)) if len(t) else 0.0,

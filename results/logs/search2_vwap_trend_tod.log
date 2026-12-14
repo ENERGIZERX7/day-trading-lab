@@ -1,0 +1,8 @@
+== search vwap_trend  (budget left 1000)
+  [vwap_trend] random: 300 configs in 2s
+  [vwap_trend] TPE: 125 configs; best median IS Sharpe -1.37 {'confirm_atr': 1.0, 'stop_atr': 2.0, 'target_r': 0.0, 'hold_min': 720, 'start_min': 240, 'direction': 'long', 'regime': 'trend', 'days': 'weekends', 'bar': '5m'}  (79s total)
+== search tod  (budget left 891)
+  [tod] random: 300 configs in 3s
+  [tod] TPE: 125 configs; best median IS Sharpe -0.97 {'entry_min': 1200, 'mode': 'follow', 'hold_min': 240, 'stop_atr': 4.0, 'regime': 'lowvol', 'days': 'weekdays', 'bar': '5m'}  (55s total)
+
+trial configs searched: 4234, total logged evaluations (DSR N): 12836, 134s

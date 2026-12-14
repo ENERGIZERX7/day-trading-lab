@@ -103,7 +103,7 @@ def budget_left(db: TrialDB, max_trials: int) -> int:
 
 
 def search_family(db: TrialDB, family: str, n_random: int, n_tpe: int, max_trials: int,
-                  stop_flag=None, verbose=True):
+                  stop_flag=None, verbose=True, study_suffix: str = ""):
     cls = registry()[family]
     rng = random.Random(f"{C.SEED}-{family}")
     space = dict(cls.space, bar=C.BAR_SIZES)
@@ -130,7 +130,7 @@ def search_family(db: TrialDB, family: str, n_random: int, n_tpe: int, max_trial
 
     # ---- stage 2: Optuna TPE refinement (study persisted for resume)
     storage = f"sqlite:///{C.RESULTS_DIR / 'optuna.db'}"
-    study = optuna.create_study(study_name=f"{family}", storage=storage, direction="maximize",
+    study = optuna.create_study(study_name=f"{family}{study_suffix}", storage=storage, direction="maximize",
                                 sampler=optuna.samplers.TPESampler(seed=C.SEED, n_startup_trials=0),
                                 load_if_exists=True)
     # seed TPE with the random-stage results it has not seen yet

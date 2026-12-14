@@ -45,10 +45,14 @@ def leaderboard(db, n=50) -> pd.DataFrame:
 def family_summary(db) -> pd.DataFrame:
     lb = leaderboard(db, n=10**9)
     rows = []
-    for fam, g in lb.groupby("family"):
+    for fam, g_all in lb.groupby("family"):
+        # rank only configs that trade enough to be judged (>= min_trades on every symbol)
+        g = g_all[g_all.is_trades_min >= C.GATES["min_trades"]]
+        if g.empty:
+            continue
         best = g.iloc[0]
         rows.append(dict(
-            family=fam, configs=len(g),
+            family=fam, configs=len(g_all), configs_200plus_trades=len(g),
             best_median_is_sharpe=round(best.is_sharpe_median, 2),
             best_config_gross=round(best.is_gross_total), best_config_cost=round(best.is_cost_total),
             share_gross_positive=f"{(g.is_gross_total > 0).mean():.0%}",
@@ -76,8 +80,8 @@ def _style(ax):
 def _segments(ax, segs, ymax):
     for name, (a, b) in segs.items():
         ax.axvspan(pd.Timestamp(a), pd.Timestamp(b), color=SEG_FILL[name], zorder=0, linewidth=0)
-        ax.text(pd.Timestamp(a) + (pd.Timestamp(b) - pd.Timestamp(a)) / 2, ymax, name,
-                ha="center", va="bottom", fontsize=9, color=INK2)
+        ax.text(pd.Timestamp(a) + (pd.Timestamp(b) - pd.Timestamp(a)) / 2, 0.985, name,
+                ha="center", va="top", fontsize=9, color=INK2, transform=ax.get_xaxis_transform())
 
 
 def equity_series(family, params, bar, sym, periods) -> pd.Series:
@@ -123,7 +127,8 @@ def charts(family, params, bar, symbols, include_holdout: bool, title: str):
                       color=INK2, fontsize=9)
         if kind == "equity":
             ax.axhline(C.STARTING_CAPITAL / 1000, color=INK2, linewidth=0.8, linestyle=(0, (3, 3)))
-        ax.legend(frameon=False, fontsize=9, loc="upper left", ncol=len(curves))
+        ax.legend(frameon=False, fontsize=9, loc="upper left", bbox_to_anchor=(0, 0.93), ncol=len(curves))
+        ax.set_ylim(lo, hi + (hi - lo) * 0.12)          # headroom for period labels + legend
         ax.set_title(f"{title} - {'equity' if kind == 'equity' else 'drawdown'} (after costs)",
                      loc="left", fontsize=11, color=INK)
         fig.tight_layout()
@@ -143,6 +148,8 @@ def family_chart(fs: pd.DataFrame):
         ax.text(v, y, f" {v:.2f}" if v >= 0 else f"{v:.2f} ", va="center",
                 ha="left" if v >= 0 else "right", fontsize=8, color=INK)
     ax.grid(axis="x", color=GRID); ax.grid(axis="y", visible=False)
+    lo = min(0.0, fs.best_median_is_sharpe.min()); hi = max(C.GATES["min_sharpe"], fs.best_median_is_sharpe.max())
+    ax.set_xlim(lo - 0.25 * (hi - lo) - 0.1, hi + 0.25 * (hi - lo))
     ax.set_xlabel("Best configuration's median in-sample Sharpe across 3 symbols (after costs)",
                   fontsize=9, color=INK2)
     ax.set_title("Best result per strategy family", loc="left", fontsize=11, color=INK)
@@ -219,8 +226,10 @@ def build(db, holdout_enabled=True):
     w("![best Sharpe per family](family_best_sharpe.png)\n")
     if not fs.empty:
         w(fs.to_markdown(index=False))
-    w("\n`best_config_gross` / `best_config_cost`: the best configuration's in-sample P&L before costs "
-      "and its total costs, summed over the 3 symbols.\n")
+    w("\nRanked among configurations with >= 200 in-sample trades on every symbol (fewer trades "
+      "cannot pass the gates). `best_config_gross` / `best_config_cost`: that configuration's "
+      "in-sample P&L before costs and its total costs, summed over the 3 symbols. Shares are over all "
+      "configurations of the family.\n")
 
     if p4:
         w("## Candidates that entered Phase 4\n")
@@ -238,6 +247,27 @@ def build(db, holdout_enabled=True):
         focus = ("best Phase 5 candidate (did not pass everything)", next(iter(p5)))
     elif p4:
         focus = ("best Phase 4 candidate (did not pass)", next(iter(p4)))
+    if focus is None:
+        # nothing entered Phase 4: chart the closest miss (best median in-sample Sharpe among
+        # configs with >= min_trades on every symbol), research period only
+        full = leaderboard(db, n=10**9)
+        full = full[full.is_trades_min >= C.GATES["min_trades"]]
+        if not full.empty:
+            b = full.iloc[0]
+            params = json.loads(b.params)
+            w("## Closest miss (failed the in-sample gates)\n")
+            w(f"Family `{b.family}`, {b.bar} bars, `{json.dumps(params)}`: median in-sample Sharpe "
+              f"{b.is_sharpe_median:.2f} (range {b.is_sharpe_min:.2f} to {b.is_sharpe_max:.2f}), "
+              f"median profit factor {b.is_pf_median:.2f}, worst max drawdown {b.is_maxdd_max:.1%}; "
+              f"gross ${b.is_gross_total:,.0f} vs costs ${b.is_cost_total:,.0f} over 3 symbols. "
+              "Shown for context only; it is not a candidate.\n")
+            try:
+                charts(b.family, params, b.bar, C.SYMBOLS, include_holdout=False,
+                       title=f"Closest miss: {b.family} {b.bar} (research period; holdout untouched)")
+                w("![equity](equity_curve.png)\n\n![drawdown](drawdown_curve.png)\n")
+                w("Chart data: `equity_curves.csv`.\n")
+            except Exception as e:
+                w(f"_Charts could not be drawn: {e}_\n")
     if focus is not None:
         label, ck = focus
         v4 = p4[ck]

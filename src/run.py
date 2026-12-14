@@ -45,6 +45,8 @@ def main(argv=None):
     ap.add_argument("--no-holdout", action="store_true", help="stop after Phase 5")
     ap.add_argument("--search-only", action="store_true",
                     help="search only (parallel workers); validate later so DSR uses the final N")
+    ap.add_argument("--study-suffix", default="",
+                    help="start fresh Optuna studies (seeded from the trial log) under a new name")
     ap.add_argument("--validate-only", action="store_true",
                     help="Phases 4-6 for all searched families, then the report")
     a = ap.parse_args(argv)
@@ -64,11 +66,11 @@ def main(argv=None):
     # The stop condition (a strategy passing 4-6) is checked between families: the batch
     # that is running when a winner appears is finished, as specified.
     for fam in fams:
-        if db.kv_get("winner_found") and db.kv_get(f"searched:{fam}") is None:
+        if db.kv_get("winner_found"):
             print(f"winner already found; skipping search for {fam}")
             continue
         print(f"== search {fam}  (budget left {search.budget_left(db, a.max_trials)})")
-        search.search_family(db, fam, n_rand, n_tpe, a.max_trials)
+        search.search_family(db, fam, n_rand, n_tpe, a.max_trials, study_suffix=a.study_suffix)
         db.kv_set(f"searched:{fam}", True)
         if not a.search_only:
             _validate_and_holdout(db, fams_done=[fam], holdout=not a.no_holdout)

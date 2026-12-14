@@ -25,6 +25,9 @@ python -m src.run --families gap,meanrev --search-only &
 wait && python -m src.run --validate-only
 ```
 
+The committed results also include a second TPE pass (`--tpe-per-family 125 --study-suffix=-v2`)
+run after a metric fix; see `results/LAB_NOTES.md`.
+
 Paper account (simulated, $1,000): `python -m src.paper` processes every newly published UTC day.
 It only trades a strategy that passed Phases 4-6 (`results/winner.json`); otherwise it stays flat.
 

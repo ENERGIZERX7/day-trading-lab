@@ -54,3 +54,19 @@ def test_agree_strategy_families(cls, btc5):
         a, b = engine.run_fast(m, s), engine.run_event(m, s)
         assert_agree(a, b)
         assert abs(a.metrics()["sharpe"] - b.metrics()["sharpe"]) < 1e-6
+
+
+def test_ruined_account_scores_worst():
+    import pandas as pd
+    from src.config import CostModel
+    from .conftest import synth
+    df = synth(3)
+    # one short at full notional; the next bar gaps up 150% through the stop -> equity < 0
+    df.loc[11, ["open", "high", "low", "close"]] = [100.0, 100.0, 100.0, 100.0]
+    df.loc[12:, ["open", "high", "low", "close"]] = [250.0, 260.0, 240.0, 250.0]
+    m = engine.make_market(df)
+    n = m.n
+    e = np.zeros(n, np.int8); e[10] = -1
+    s = Signals(e, np.full(n, 0.01), np.full(n, np.nan), max_bars=5)
+    met = engine.run_fast(m, s, CostModel(0, 0, 0, 0), risk=1.0).metrics()
+    assert met["ruined"] and met["sharpe"] == engine.RUIN_SHARPE

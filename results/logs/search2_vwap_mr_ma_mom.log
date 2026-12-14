@@ -1,0 +1,8 @@
+== search vwap_mr  (budget left 1000)
+  [vwap_mr] random: 300 configs in 2s
+  [vwap_mr] TPE: 125 configs; best median IS Sharpe -1.20 {'k_atr': 4.0, 'stop_atr': 3.0, 'hold_min': 720, 'start_min': 240, 'direction': 'long', 'regime': 'highvol', 'days': 'weekends', 'bar': '5m'}  (92s total)
+== search ma_mom  (budget left 859)
+  [ma_mom] random: 300 configs in 3s
+  [ma_mom] TPE: 125 configs; best median IS Sharpe 0.55 {'fast': 20, 'slow': 200, 'vol_min_pct': 0.6, 'stop_atr': 3.0, 'target_r': 0.0, 'hold_min': 720, 'direction': 'long', 'regime': 'lowvol', 'days': 'weekdays', 'bar': '5m'}  (43s total)
+
+trial configs searched: 4238, total logged evaluations (DSR N): 12849, 136s
